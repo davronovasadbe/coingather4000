@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>DLS ULTRA | Cheksiz reja (max 1000 kun)</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+    }
+
+    :root {
+      --bg-primary: #f5f7fb;
+      --bg-secondary: #ffffff;
+      --bg-tertiary: #f8fafc;
+      --text-primary: #0a0c10;
+      --text-secondary: #5a6874;
+      --text-muted: #8e9aaf;
+      --border: #eef2f6;
+      --accent: #f97316;
+      --accent-light: #fff3e8;
+      --accent-dark: #ea580c;
+      --success: #10b981;
+      --success-light: #d1fae5;
+      --danger: #ef4444;
+      --danger-light: #fee2e2;
+      --warning: #f59e0b;
+      --warning-light: #fef3c7;
+      --info: #3b82f6;
+      --info-light: #dbeafe;
+      --purple: #8b5cf6;
+      --purple-light: #ede9fe;
+      --cyan: #06b6d4;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+      --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.05);
+      --shadow-lg: 0 12px 30px rgba(0, 0, 0, 0.08);
+      --shadow-xl: 0 20px 40px rgba(0, 0, 0, 0.1);
+    }
+
+    body.dark {
+      --bg-primary: #0f1117;
+      --bg-secondary: #1a1d24;
+      --bg-tertiary: #14161c;
+      --text-primary: #edf2f7;
+      --text-secondary: #a0aec0;
+      --text-muted: #718096;
+      --border: #2d2f36;
+      --accent-light: #2d221c;
+      --success-light: #0f2a22;
+      --danger-light: #2c1a1a;
+      --warning-light: #2a241a;
+      --info-light: #1a2735;
+      --purple-light: #221c35;
+    }
+
+    body {
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      transition: 0.3s;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg-tertiary);
+      border-radius: 10px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--accent);
+      border-radius: 10px;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 1.5rem;
+    }
+
+    .header {
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1.5rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(10px);
+    }
+
+    .header-content {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .logo {
+      font-size: 1.4rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--accent), #ffb347, var(--purple));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .spent-box {
+      display: flex;
+      gap: 0.75rem;
+      background: var(--bg-tertiary);
+      padding: 0.5rem 1.2rem;
+      border-radius: 60px;
+      align-items: center;
+      border: 1px solid var(--border);
+    }
+
+    .spent-box input {
+      width: 95px;
+      padding: 0.5rem 0.8rem;
+      border-radius: 40px;
+      border: 1px solid var(--border);
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+    }
+
+    .nav-buttons {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      padding: 0.6rem 1.2rem;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      border-radius: 50px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: 0.2s;
+    }
+
+    .nav-btn:hover {
+      background: var(--bg-tertiary);
+      color: var(--accent);
+    }
+
+    .nav-btn.active {
+      background: var(--accent);
+      color: white;
+      box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3);
+    }
+
+    .card {
+      background: var(--bg-secondary);
+      border-radius: 28px;
+      padding: 1.6rem;
+      margin-bottom: 1.5rem;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-md);
+      transition: 0.3s;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .card h2 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card h2 i {
+      color: var(--accent);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.2rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 0.85rem 1rem;
+      border-radius: 20px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      transition: 0.2s;
+    }
+
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.15);
+    }
+
+    .btn {
+      padding: 0.9rem 1.5rem;
+      border-radius: 50px;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--accent);
+      color: white;
+      width: 100%;
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:hover {
+      transform: scale(0.98);
+      background: var(--accent-dark);
+      box-shadow: 0 8px 20px rgba(249, 115, 22, 0.3);
+    }
+
+    .btn-small {
+      padding: 0.5rem 1.2rem;
+      width: auto;
+      font-size: 0.85rem;
+    }
+
+    .btn-secondary {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+    }
+
+    .question-box {
+      text-align: center;
+      padding: 2rem;
+      background: linear-gradient(135deg, var(--accent), var(--purple));
+      border-radius: 32px;
+      color: white;
+      margin-bottom: 1.5rem;
+    }
+
+    .question-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-top: 1.5rem;
+    }
+
+    .question-btn {
+      padding: 0.9rem 2rem;
+      border-radius: 60px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-yes {
+      background: white;
+      color: var(--success);
+    }
+
+    .btn-no {
+      background: white;
+      color: var(--danger);
+    }
+
+    .btn-sick {
+      background: white;
+      color: var(--warning);
+    }
+
+    .match-item {
+      background: var(--bg-tertiary);
+      border-radius: 20px;
+      padding: 1rem;
+      margin-bottom: 0.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      border: 1px solid var(--border);
+    }
+
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+      gap: 0.9rem;
+      margin-top: 1.5rem;
+      max-height: 600px;
+      overflow-y: auto;
+      padding: 0.5rem;
+    }
+
+    .day-card {
+      background: var(--bg-tertiary);
+      border-radius: 20px;
+      padding: 0.8rem 0.4rem;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.2s;
+      border: 1px solid var(--border);
+    }
+
+    .day-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+    }
+
+    .day-card.completed {
+      background: linear-gradient(135deg, var(--success), #059669);
+      color: white;
+    }
+
+    .day-card.weekend {
+      background: linear-gradient(135deg, var(--danger), #dc2626);
+      color: white;
+    }
+
+    .day-card.sick {
+      background: linear-gradient(135deg, var(--warning), #d97706);
+      color: white;
+    }
+
+    .day-card.locked {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .stat-box {
+      background: var(--bg-tertiary);
+      border-radius: 24px;
+      padding: 1.2rem;
+      text-align: center;
+      border: 1px solid var(--border);
+      transition: 0.2s;
+    }
+
+    .stat-box:hover {
+      border-color: var(--accent);
+    }
+
+    .stat-value {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .progress-bar {
+      background: var(--bg-tertiary);
+      border-radius: 60px;
+      height: 32px;
+      overflow: hidden;
+      margin: 0.75rem 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--warning));
+      width: 0%;
+      transition: width 0.6s;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 12px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: white;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(8px);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: var(--bg-secondary);
+      border-radius: 40px;
+      padding: 2rem;
+      max-width: 600px;
+      width: 90%;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+
+    .timer {
+      text-align: center;
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--accent);
+      font-family: monospace;
+      margin-top: 1rem;
+    }
+
+    .challenge-box {
+      background: linear-gradient(135deg, var(--purple), var(--cyan));
+      border-radius: 28px;
+      padding: 1.3rem;
+      color: white;
+    }
+
+    .achievement-card {
+      background: var(--bg-tertiary);
+      border-radius: 24px;
+      padding: 1rem;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+
+    .achievement-card.unlocked {
+      background: linear-gradient(135deg, var(--success), #059669);
+      color: white;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 56px;
+      height: 28px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #cbd5e1;
+      border-radius: 34px;
+      transition: 0.3s;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 22px;
+      width: 22px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      border-radius: 50%;
+      transition: 0.3s;
+    }
+
+    input:checked+.slider {
+      background-color: var(--accent);
+    }
+
+    input:checked+.slider:before {
+      transform: translateX(28px);
+    }
+
+    .notification-toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      padding: 14px 24px;
+      border-radius: 60px;
+      box-shadow: var(--shadow-xl);
+      z-index: 1000;
+      animation: slideIn 0.3s;
+      border-left: 4px solid var(--accent);
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateX(400px);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    .page {
+      display: none;
+      animation: fadeInUp 0.4s;
+    }
+
+    .active-page {
+      display: block;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    canvas {
+      max-height: 320px;
+      width: 100% !important;
+      border-radius: 20px;
+      background: var(--bg-tertiary);
+      padding: 0.5rem;
+    }
+
+    .range-value {
+      font-weight: bold;
+      color: var(--accent);
+      margin-left: 10px;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding: 1rem;
+      }
+
+      .days-grid {
+        grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="header">
+    <div class="header-content">
+      <div class="logo"><i class="fas fa-infinity"></i> DLS ULTRA | Cheksiz reja</div>
+      <div class="spent-box"><i class="fas fa-wallet"></i> <input type="number" id="spentCoinInput"
+          placeholder="Coin"><i class="fas fa-gem"></i> <input type="number" id="spentDiamondInput"
+          placeholder="Diamond"><button class="btn-small" id="applySpentBtn" style="background: var(--danger);"><i
+            class="fas fa-minus-circle"></i> Sarfladim</button></div>
+      <div class="nav-buttons">
+        <button class="nav-btn active" data-page="home"><i class="fas fa-home"></i> Bosh</button>
+        <button class="nav-btn" data-page="stats"><i class="fas fa-chart-line"></i> Statistika</button>
+        <button class="nav-btn" data-page="calendar"><i class="fas fa-calendar-alt"></i> Kunlik reja</button>
+        <button class="nav-btn" data-page="achievements"><i class="fas fa-medal"></i> Yutuqlar</button>
+        <button class="nav-btn" data-page="settings"><i class="fas fa-sliders-h"></i> Sozlamalar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div id="home" class="page active-page">
+      <div class="card"
+        style="background: linear-gradient(135deg, var(--accent), var(--purple)); color: white; text-align: center;">
+        <i class="fas fa-chart-line" style="font-size: 2.5rem;"></i>
+        <h2 style="color: white;">🎯 DLS ULTRA TRACKER</h2>
+        <p>Maqsadingizga yetish uchun kerakli kunlarni o'zingiz belgilang! 40 kun yetmasa, Settings dan kun sonini 1000
+          gacha oshirishingiz mumkin.</p>
+        <div style="margin-top: 12px;"><i class="fas fa-info-circle"></i> <strong>Ishlash tartibi:</strong> Har kuni
+          so‘rovga javob bering → Match qo‘shing → Kunni yakunlang</div>
+      </div>
+      <div id="questionContainer"></div>
+      <div id="matchForm" class="card" style="display: none;">
+        <h2><i class="fas fa-futbol"></i> Match ma'lumotlari</h2>
+        <div id="matchListContainer"></div>
+        <div class="grid-3">
+          <div class="form-group"><label><i class="fas fa-coins"></i> Coin</label><input type="number" id="matchCoin"
+              placeholder="0"></div>
+          <div class="form-group"><label><i class="fas fa-gem"></i> Diamond</label><input type="number"
+              id="matchDiamond" placeholder="0"></div>
+          <div class="form-group"><label><i class="fas fa-hourglass-half"></i> Vaqt (min)</label><input type="number"
+              id="matchMinutes" placeholder="5"></div>
+          <div class="form-group"><label><i class="fas fa-futbol"></i> Goal</label><input type="number" id="matchGoals"
+              placeholder="0"></div>
+          <div class="form-group"><label><i class="fas fa-hands-helping"></i> Assist</label><input type="number"
+              id="matchAssists" placeholder="0"></div>
+          <div class="form-group"><label><i class="fas fa-bolt"></i> Boost</label><select id="matchEvent">
+              <option value="1">1x</option>
+              <option value="2">2x</option>
+              <option value="3">3x</option>
+            </select></div>
+          <div class="form-group"><label><i class="fas fa-users"></i> Match turi</label><select id="matchType">
+              <option>🤝 Friend</option>
+              <option>🎮 Career</option>
+              <option>🌍 Live</option>
+              <option>🎯 Scenario</option>
+            </select></div>
+        </div>
+        <button class="btn btn-secondary" id="addMatchBtn" style="margin-bottom: 1rem;"><i
+            class="fas fa-plus-circle"></i> Match qo'shish</button>
+        <button class="btn" id="saveDayBtn"><i class="fas fa-save"></i> Kunni yakunlash</button>
+      </div>
+      <div class="card challenge-box">
+        <h3><i class="fas fa-star-of-life"></i> Kunlik topshiriq</h3>
+        <div id="dailyChallengeText"></div>
+        <div id="challengeProgress" style="margin-top: 8px;"></div>
+      </div>
+      <div class="card">
+        <h2><i class="fas fa-chart-simple"></i> Maqsad & AI prognoz</h2>
+        <div class="grid-2">
+          <div class="stat-box">
+            <div class="stat-value" id="dailyCoinNeed">0</div>
+            <div class="stat-label"><i class="fas fa-coins"></i> Kunlik kerak coin</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value" id="dailyDiamondNeed">0</div>
+            <div class="stat-label"><i class="fas fa-gem"></i> Kunlik kerak diamond</div>
+          </div>
+        </div>
+        <div id="predictionText"
+          style="margin-top: 1rem; padding: 1rem; background: var(--bg-tertiary); border-radius: 24px;"></div>
+        <div class="timer" id="dayTimer"></div>
+      </div>
+    </div>
+
+    <div id="stats" class="page">
+      <div class="card">
+        <h2><i class="fas fa-chart-pie"></i> Umumiy statistika</h2>
+        <div class="grid-3">
+          <div class="stat-box">
+            <div class="stat-value" id="totalCoin">0</div>
+            <div class="stat-label"><i class="fas fa-coins"></i> Jami Coin</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value" id="totalDiamond">0</div>
+            <div class="stat-label"><i class="fas fa-gem"></i> Jami Diamond</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value" id="totalMatches">0</div>
+            <div class="stat-label"><i class="fas fa-futbol"></i> Matchlar</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value" id="totalGoals">0</div>
+            <div class="stat-label"><i class="fas fa-bullseye"></i> Goal</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value" id="totalAssists">0</div>
+            <div class="stat-label"><i class="fas fa-hands-helping"></i> Assist</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value" id="completedDaysCount">0</div>
+            <div class="stat-label"><i class="fas fa-calendar-check"></i> To'ldirilgan</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value" id="spentCoinStat">0</div>
+            <div class="stat-label"><i class="fas fa-minus-circle"></i> Sarflangan Coin</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value" id="spentDiamondStat">0</div>
+            <div class="stat-label"><i class="fas fa-minus-circle"></i> Sarflangan Diamond</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value" id="netCoinStat">0</div>
+            <div class="stat-label"><i class="fas fa-chart-line"></i> Net Coin</div>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top:1rem">
+          <div class="stat-box">
+            <div class="stat-value" id="avgCoinPerMatch">0</div>
+            <div class="stat-label">⚡ O'rtacha coin/match</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value" id="avgCoinPerDay">0</div>
+            <div class="stat-label">📅 O'rtacha coin/kun</div>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top:1rem">
+          <div class="stat-box">
+            <div class="stat-value" id="friendMatches">0</div>
+            <div class="stat-label"><i class="fas fa-user-friends"></i> Friend</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value" id="careerMatches">0</div>
+            <div class="stat-label"><i class="fas fa-trophy"></i> Career</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value" id="liveMatches">0</div>
+            <div class="stat-label"><i class="fas fa-globe"></i> Live</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value" id="scenarioMatches">0</div>
+            <div class="stat-label"><i class="fas fa-film"></i> Scenario</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h2><i class="fas fa-chart-line"></i> Coin o'sishi</h2><canvas id="coinChart"></canvas>
+      </div>
+      <div class="card">
+        <h2><i class="fas fa-chart-simple"></i> Maqsad progressi</h2>
+        <div>
+          <div><i class="fas fa-coins"></i> Coin: <span id="goalCoinDisplay">50000</span></div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="coinProgress">0%</div>
+          </div>
+        </div>
+        <div style="margin-top:1rem">
+          <div><i class="fas fa-gem"></i> Diamond: <span id="goalDiamondDisplay">1000</span></div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="diamondProgress">0%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="calendar" class="page">
+      <div class="card">
+        <h2><i class="fas fa-calendar-alt"></i> Reja <span id="totalDaysDisplay">40</span> kunlik</h2>
+        <div id="weekendInfo"
+          style="margin-bottom: 1rem; padding: 0.6rem; background: var(--warning-light); border-radius: 20px; color: var(--warning);">
+        </div>
+        <div class="days-grid" id="daysGrid"></div>
+      </div>
+    </div>
+
+    <div id="achievements" class="page">
+      <div class="card">
+        <h2><i class="fas fa-medal"></i> Yutuqlar</h2>
+        <div id="achievementsList" class="grid-3"></div>
+      </div>
+    </div>
+
+    <div id="settings" class="page">
+      <div class="card">
+        <h2><i class="fas fa-sliders-h"></i> Sozlamalar</h2>
+        <div style="display: flex; justify-content: space-between; margin-bottom: 1.5rem;"><span><i
+              class="fas fa-moon"></i> Dark Mode</span><label class="switch"><input type="checkbox"
+              id="darkModeToggle"><span class="slider"></span></label></div>
+        <div class="form-group"><label><i class="fas fa-coins"></i> Coin maqsadi</label><input type="number"
+            id="coinGoalSetting" value="50000"></div>
+        <div class="form-group"><label><i class="fas fa-gem"></i> Diamond maqsadi</label><input type="number"
+            id="diamondGoalSetting" value="1000"></div>
+        <div class="form-group"><label><i class="fas fa-calendar-plus"></i> Reja kuni soni (maksimal 1000)</label><input
+            type="range" id="totalDaysRange" min="1" max="1000" value="40" step="1"><span id="daysRangeValue"
+            class="range-value">40</span></div>
+        <button class="btn" id="updateDaysBtn"><i class="fas fa-save"></i> Kunlar sonini yangilash</button>
+        <button class="btn" id="exportDataBtn" style="margin-top: 0.8rem;"><i class="fas fa-download"></i> Eksport
+          (JSON)</button>
+        <button class="btn" id="importDataBtn" style="margin-top: 0.8rem;"><i class="fas fa-upload"></i> Import</button>
+        <input type="file" id="importFile" accept=".json" style="display: none;">
+        <button class="btn btn-danger" id="resetAllBtn" style="margin-top: 1rem;"><i class="fas fa-trash-alt"></i>
+          Hammasini tozalash</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="editModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>✏️ Kunni tahrirlash</h2><span class="close-modal" onclick="closeEditModal()"
+          style="cursor:pointer; font-size:1.8rem;">&times;</span>
+      </div>
+      <div id="editModalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== DATA ====================
+    let appData = { days: {}, totalCoin: 0, totalDiamond: 0, totalMatches: 0, totalGoals: 0, totalAssists: 0, completedDays: 0, spentCoin: 0, spentDiamond: 0, matchTypes: { Friend: 0, Career: 0, Live: 0, Scenario: 0 }, totalDays: 40 };
+    let settings = { coinGoal: 50000, diamondGoal: 1000 };
+    let currentMatches = [], currentEditDay = null, coinChart = null;
+
+    function getCurrentDay() { return 1; } // always day 1 relative, but we track based on actual dates
+    function getTodayIndex() { const start = new Date(2026, 2, 24); const diff = Math.floor((new Date() - start) / 86400000) + 1; return Math.min(appData.totalDays, Math.max(1, diff)); }
+    function isWeekend(day) { let dow = day % 7; return dow === 6 || dow === 0; }
+    function isDayLocked(day) { return day > getTodayIndex(); }
+
+    function recalcTotals() {
+      appData.totalCoin = 0; appData.totalDiamond = 0; appData.totalMatches = 0; appData.totalGoals = 0; appData.totalAssists = 0; appData.completedDays = 0;
+      appData.matchTypes = { Friend: 0, Career: 0, Live: 0, Scenario: 0 };
+      for (let key in appData.days) {
+        const day = appData.days[key];
+        if (day.status === 'played') {
+          appData.totalCoin += day.totalCoin; appData.totalDiamond += day.totalDiamond; appData.totalMatches += day.matches.length;
+          appData.totalGoals += day.totalGoals; appData.totalAssists += day.totalAssists; appData.completedDays++;
+          day.matches.forEach(m => { if (m.type) appData.matchTypes[m.type] = (appData.matchTypes[m.type] || 0) + 1; });
+        }
+      }
+      checkAchievements();
+    }
+
+    function checkAchievements() {
+      let unlocked = JSON.parse(localStorage.getItem('unlockedBadges') || '[]');
+      let newUnlocks = [];
+      if (appData.totalCoin >= 10000 && !unlocked.includes('coin_10k')) newUnlocks.push('coin_10k');
+      if (appData.totalMatches >= 50 && !unlocked.includes('match_50')) newUnlocks.push('match_50');
+      if (appData.completedDays >= 10 && !unlocked.includes('streak_10')) newUnlocks.push('streak_10');
+      if (appData.totalCoin >= settings.coinGoal && !unlocked.includes('goal_coin')) newUnlocks.push('goal_coin');
+      if (appData.totalDiamond >= settings.diamondGoal && !unlocked.includes('goal_diamond')) newUnlocks.push('goal_diamond');
+      if (newUnlocks.length) { localStorage.setItem('unlockedBadges', JSON.stringify([...unlocked, ...newUnlocks])); newUnlocks.forEach(() => showToast("🎉 Yangi yutuq!")); }
+      renderAchievements();
+    }
+
+    function showToast(msg) { let t = document.createElement('div'); t.className = 'notification-toast'; t.innerHTML = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 3000); }
+
+    function calculateDailyNeeds() {
+      let remainingDays = appData.totalDays - appData.completedDays;
+      let remCoin = Math.max(0, settings.coinGoal - appData.totalCoin);
+      let remDiamond = Math.max(0, settings.diamondGoal - appData.totalDiamond);
+      return { dailyCoin: remainingDays > 0 ? Math.ceil(remCoin / remainingDays) : 0, dailyDiamond: remainingDays > 0 ? Math.ceil(remDiamond / remainingDays) : 0, remainingDays };
+    }
+
+    // Daily Challenge
+    let dailyChallenge = { text: "", target: 0, current: 0, type: "coin", completed: false, date: "" };
+    function initDailyChallenge() { let today = new Date().toDateString(); let saved = localStorage.getItem('dailyChallenge'); if (saved) { let sc = JSON.parse(saved); if (sc.date === today) { dailyChallenge = sc; updateChallengeUI(); return; } } let types = [{ text: "💰 Bugun 300 coin yig'", target: 300, type: "coin" }, { text: "⚔️ Bugun 3 match o'yna", target: 3, type: "matches" }, { text: "🎯 Bugun 2 goal ur", target: 2, type: "goals" }]; let rand = types[Math.floor(Math.random() * 3)]; dailyChallenge = { ...rand, current: 0, completed: false, date: today }; localStorage.setItem('dailyChallenge', JSON.stringify(dailyChallenge)); updateChallengeUI(); }
+    function updateChallengeUI() { let div = document.getElementById('dailyChallengeText'); let progDiv = document.getElementById('challengeProgress'); if (!div) return; div.innerHTML = `<i class="fas fa-tasks"></i> ${dailyChallenge.text} ${dailyChallenge.completed ? '✅ Bajarildi!' : ''}`; if (!dailyChallenge.completed) progDiv.innerHTML = `<div class="progress-bar" style="height:24px"><div class="progress-fill" style="width:${(dailyChallenge.current / dailyChallenge.target) * 100}%">${dailyChallenge.current}/${dailyChallenge.target}</div></div>`; else progDiv.innerHTML = '<span style="background:white;color:green;padding:4px 12px;border-radius:40px;">✅ +50 bonus!</span>'; }
+    function updateDailyChallengeProgress(coinGain = 0, matchAdded = 1, goalsAdded = 0) { if (dailyChallenge.completed) return; if (dailyChallenge.type === 'coin') dailyChallenge.current += coinGain; else if (dailyChallenge.type === 'matches') dailyChallenge.current += matchAdded; else if (dailyChallenge.type === 'goals') dailyChallenge.current += goalsAdded; if (dailyChallenge.current >= dailyChallenge.target && !dailyChallenge.completed) { dailyChallenge.completed = true; appData.totalCoin += 50; showToast('🎉 Kunlik topshiriq bajarildi! +50 coin'); saveToLocal(); updateAllUI(); } localStorage.setItem('dailyChallenge', JSON.stringify(dailyChallenge)); updateChallengeUI(); }
+
+    function addMatch(coin, diamond, minutes, goals, assists, boost, type) { let finalCoin = (coin || 0) * boost; currentMatches.push({ coin: finalCoin, diamond: parseInt(diamond) || 0, minutes: parseFloat(minutes) || 0, goals: parseInt(goals) || 0, assists: parseInt(assists) || 0, type: type }); renderMatchList(); }
+    function renderMatchList() { let container = document.getElementById('matchListContainer'); if (!container) return; if (currentMatches.length === 0) { container.innerHTML = '<p style="text-align:center;padding:1rem;"><i class="fas fa-info-circle"></i> Hech qanday match qo‘shilmagan</p>'; return; } let html = '', tc = 0, td = 0, tmin = 0, tg = 0, ta = 0; currentMatches.forEach((m, i) => { tc += m.coin; td += m.diamond; tmin += m.minutes; tg += m.goals; ta += m.assists; html += `<div class="match-item"><div><strong>${i + 1}</strong> <i class="fas fa-coins"></i>${m.coin} <i class="fas fa-gem"></i>${m.diamond} ⏱️${m.minutes}min 🎯${m.goals} 🎯${m.assists} <span style="background:var(--accent-light);padding:2px 8px;border-radius:20px;">${m.type}</span></div><button class="btn-small btn-danger" onclick="removeMatch(${i})"><i class="fas fa-trash"></i></button></div>`; }); html += `<div style="margin-top:1rem;padding:1rem;background:var(--accent);border-radius:24px;color:white;"><strong>Jami:</strong> 💰${tc} 💎${td} ⏱️${tmin}min | 🎯${tg} goal | 🎯${ta} assist</div>`; container.innerHTML = html; }
+    window.removeMatch = function (i) { currentMatches.splice(i, 1); renderMatchList(); };
+    function saveCurrentDay() { let day = getTodayIndex(); if (currentMatches.length === 0) { alert("Hech bo‘lmaganda 1 match qo‘shing!"); return false; } let tc = 0, td = 0, tmin = 0, tg = 0, ta = 0; currentMatches.forEach(m => { tc += m.coin; td += m.diamond; tmin += m.minutes; tg += m.goals; ta += m.assists; updateDailyChallengeProgress(tc, 1, tg); }); appData.days[day] = { day, date: new Date().toISOString().split('T')[0], matches: [...currentMatches], totalCoin: tc, totalDiamond: td, totalTime: tmin / 60, totalGoals: tg, totalAssists: ta, status: 'played' }; recalcTotals(); saveToLocal(); return true; }
+    function applySpent() { let sc = parseInt(document.getElementById('spentCoinInput').value) || 0; let sd = parseInt(document.getElementById('spentDiamondInput').value) || 0; if (sc > appData.totalCoin) { alert(`Coin yetarli emas! (${appData.totalCoin} mavjud)`); return; } if (sd > appData.totalDiamond) { alert(`Diamond yetarli emas! (${appData.totalDiamond} mavjud)`); return; } if (confirm(`${sc} coin va ${sd} diamond sarflaysizmi?`)) { appData.totalCoin -= sc; appData.totalDiamond -= sd; appData.spentCoin += sc; appData.spentDiamond += sd; saveToLocal(); updateAllUI(); document.getElementById('spentCoinInput').value = ''; document.getElementById('spentDiamondInput').value = ''; showToast("Sarflangan mablag‘ ayirildi"); } }
+
+    function renderDaysGrid() { let grid = document.getElementById('daysGrid'); let html = ''; let total = appData.totalDays || 40; for (let i = 1; i <= total; i++) { let d = appData.days[i]; let cls = '', icon = ''; if (d) { if (d.status === 'played') { cls = 'completed'; icon = '✅'; } else if (d.status === 'skipped') { icon = '❌'; } else if (d.status === 'sick') { cls = 'sick'; icon = '🤒'; } } else if (isWeekend(i)) { cls = 'weekend'; icon = '🎉'; } else if (isDayLocked(i)) { cls = 'locked'; icon = '🔒'; } html += `<div class="day-card ${cls}" onclick="${!isDayLocked(i) ? `openDayDetail(${i})` : ''}"><div class="day-number">${icon} ${i}</div>${d?.status === 'played' ? `<small>${d.totalCoin}💰</small>` : ''}</div>`; } grid.innerHTML = html; document.getElementById('weekendInfo').innerHTML = '🎉 Dam olish kunlari (6,7,13,14,20,21,27,28...) — o‘ynash shart emas'; document.getElementById('totalDaysDisplay').innerText = total; }
+    window.openDayDetail = function (day) { let d = appData.days[day]; if (d?.status === 'played') alert(`${day}-kun:\n💰 ${d.totalCoin} coin\n💎 ${d.totalDiamond} diamond\n⚔️ ${d.matches.length} match\n🎯 Goal: ${d.totalGoals} | Assist: ${d.totalAssists}`); else if (d?.status === 'skipped') alert(`${day}-kun o‘ynamagan`); else if (d?.status === 'sick') alert(`${day}-kun kasal`); else if (isWeekend(day)) alert(`Dam olish kuni`); else alert(`Maʼlumot yo‘q`); };
+    function editDay(day) { let d = appData.days[day]; if (!d) return; currentEditDay = day; currentMatches = [...d.matches]; let modal = document.getElementById('editModal'); document.getElementById('editModalBody').innerHTML = `<div id="editMatchList"></div><div class="grid-2"><input id="editCoin" placeholder="Coin"><input id="editDiamond" placeholder="Diamond"><input id="editMinutes" placeholder="Minut"><input id="editGoals" placeholder="Goal"><input id="editAssists" placeholder="Assist"><select id="editType"><option>Friend</option><option>Career</option><option>Live</option><option>Scenario</option></select></div><button class="btn" id="saveEditBtn">Saqlash</button><button class="btn btn-danger" id="deleteEditBtn">O‘chirish</button>`; modal.classList.add('active'); function renderEdit() { let cont = document.getElementById('editMatchList'); let h = ''; currentMatches.forEach((m, i) => { h += `<div class="match-item">${i + 1}. 💰${m.coin} 💎${m.diamond} ${m.type} <button onclick="removeEditMatch(${i})">🗑️</button></div>`; }); cont.innerHTML = h; } window.removeEditMatch = (idx) => { currentMatches.splice(idx, 1); renderEdit(); }; document.getElementById('saveEditBtn').onclick = () => { let tc = 0, td = 0, tmin = 0, tg = 0, ta = 0; currentMatches.forEach(m => { tc += m.coin; td += m.diamond; tmin += m.minutes; tg += m.goals; ta += m.assists; }); appData.days[currentEditDay] = { ...appData.days[currentEditDay], matches: [...currentMatches], totalCoin: tc, totalDiamond: td, totalGoals: tg, totalAssists: ta }; recalcTotals(); saveToLocal(); closeEditModal(); updateAllUI(); alert("Tahrirlandi"); }; document.getElementById('deleteEditBtn').onclick = () => { delete appData.days[currentEditDay]; recalcTotals(); saveToLocal(); closeEditModal(); updateAllUI(); alert("O‘chirildi"); }; renderEdit(); }
+    function closeEditModal() { document.getElementById('editModal').classList.remove('active'); }
+
+    function renderQuestion() { let day = getTodayIndex(), d = appData.days[day], cont = document.getElementById('questionContainer'); if (d?.status === 'played') { cont.innerHTML = `<div class="card" style="background:var(--success-light);color:var(--success);"><h2><i class="fas fa-check-circle"></i> Bugun o‘ynagansiz!</h2><button class="btn-small" onclick="editDay(${day})">✏️ Tahrirlash</button></div>`; document.getElementById('matchForm').style.display = 'none'; return; } if (isWeekend(day)) { cont.innerHTML = `<div class="card" style="background:var(--warning-light);color:var(--warning);"><h2><i class="fas fa-umbrella-beach"></i> Dam olish kuni</h2></div>`; document.getElementById('matchForm').style.display = 'none'; return; } if (isDayLocked(day)) { cont.innerHTML = `<div class="card"><h2><i class="fas fa-clock"></i> ${day}-kun kelmagan</h2></div>`; return; } cont.innerHTML = `<div class="question-box"><h2>🎮 Bugun o‘ynaysizmi?</h2><div class="question-buttons"><button class="question-btn btn-yes" onclick="answerQuestion('yes')"><i class="fas fa-check"></i> Ha</button><button class="question-btn btn-no" onclick="answerQuestion('no')"><i class="fas fa-times"></i> Yo‘q</button><button class="question-btn btn-sick" onclick="answerQuestion('sick')"><i class="fas fa-thermometer-half"></i> Kasalman</button></div></div>`; document.getElementById('matchForm').style.display = 'none'; }
+    window.answerQuestion = function (ans) { let day = getTodayIndex(); if (ans === 'no') { appData.days[day] = { day, status: 'skipped' }; saveToLocal(); updateAllUI(); showToast("Bugun o‘ynamadingiz"); return; } if (ans === 'sick') { appData.days[day] = { day, status: 'sick' }; saveToLocal(); updateAllUI(); showToast("Kasal bo‘ldingiz"); return; } if (ans === 'yes') { document.getElementById('questionContainer').innerHTML = '<div class="card"><h2>🎮 Matchlarni kiriting</h2></div>'; document.getElementById('matchForm').style.display = 'block'; currentMatches = []; renderMatchList(); } };
+
+    function updateStats() { document.getElementById('totalCoin').innerText = appData.totalCoin; document.getElementById('totalDiamond').innerText = appData.totalDiamond; document.getElementById('totalMatches').innerText = appData.totalMatches; document.getElementById('totalGoals').innerText = appData.totalGoals; document.getElementById('totalAssists').innerText = appData.totalAssists; document.getElementById('completedDaysCount').innerText = appData.completedDays; document.getElementById('spentCoinStat').innerText = appData.spentCoin; document.getElementById('spentDiamondStat').innerText = appData.spentDiamond; document.getElementById('netCoinStat').innerText = appData.totalCoin - appData.spentCoin; let avgMatch = appData.totalMatches ? (appData.totalCoin / appData.totalMatches).toFixed(1) : 0; let avgDay = appData.completedDays ? (appData.totalCoin / appData.completedDays).toFixed(1) : 0; document.getElementById('avgCoinPerMatch').innerText = avgMatch; document.getElementById('avgCoinPerDay').innerText = avgDay; document.getElementById('friendMatches').innerText = appData.matchTypes.Friend; document.getElementById('careerMatches').innerText = appData.matchTypes.Career; document.getElementById('liveMatches').innerText = appData.matchTypes.Live; document.getElementById('scenarioMatches').innerText = appData.matchTypes.Scenario; let cp = (appData.totalCoin / settings.coinGoal) * 100; let dp = (appData.totalDiamond / settings.diamondGoal) * 100; document.getElementById('coinProgress').style.width = Math.min(100, cp) + '%'; document.getElementById('coinProgress').innerHTML = Math.floor(cp) + '%'; document.getElementById('diamondProgress').style.width = Math.min(100, dp) + '%'; document.getElementById('goalCoinDisplay').innerText = settings.coinGoal; document.getElementById('goalDiamondDisplay').innerText = settings.diamondGoal; if (coinChart) { let labels = [], data = []; let daysArr = Object.keys(appData.days).sort((a, b) => a - b).slice(-15); daysArr.forEach(d => { let dayObj = appData.days[d]; if (dayObj?.status === 'played') data.push(dayObj.totalCoin); else data.push(0); labels.push(d); }); coinChart.data.labels = labels; coinChart.data.datasets[0].data = data; coinChart.update(); } }
+    function updateDailyInfo() { let n = calculateDailyNeeds(); document.getElementById('dailyCoinNeed').innerText = n.dailyCoin; document.getElementById('dailyDiamondNeed').innerText = n.dailyDiamond; let pred = document.getElementById('predictionText'); if (n.remainingDays > 0) pred.innerHTML = `📊 ${n.remainingDays} kun qoldi (jami ${appData.totalDays} kun). Har kuni ${n.dailyCoin} coin va ${n.dailyDiamond} diamond kerak.`; else pred.innerHTML = `🎉 Tabriklaymiz! Maqsadga erishdingiz!`; }
+    function updateTimer() { let e = new Date(); e.setHours(23, 59, 59, 999); let d = e - new Date(); if (d <= 0) { document.getElementById('dayTimer').innerHTML = "⏰ Kun tugadi!"; return; } let h = Math.floor(d / 3600000), m = Math.floor((d % 3600000) / 60000), s = Math.floor((d % 60000) / 1000); document.getElementById('dayTimer').innerHTML = `⏰ ${h}h ${m}m ${s}s`; }
+    function renderAchievements() { let list = document.getElementById('achievementsList'); let badges = [{ id: 'coin_10k', name: 'Kumush to‘plovchi', icon: '💰', desc: '10 000 coin' }, { id: 'match_50', name: 'Veteran', icon: '⚔️', desc: '50 match' }, { id: 'streak_10', name: 'Disiplinli', icon: '📆', desc: '10 kun' }, { id: 'goal_coin', name: 'Maqsad zabt etuvchi', icon: '🏆', desc: 'Coin maqsadi' }, { id: 'goal_diamond', name: 'Olmos qo‘l', icon: '💎', desc: 'Diamond maqsadi' }]; let unlocked = JSON.parse(localStorage.getItem('unlockedBadges') || '[]'); list.innerHTML = badges.map(b => `<div class="achievement-card ${unlocked.includes(b.id) ? 'unlocked' : ''}"><i class="fas fa-${b.icon === '💰' ? 'coins' : b.icon === '⚔️' ? 'fist-raised' : 'trophy'}"></i><div><strong>${b.name}</strong></div><small>${b.desc}</small> ${unlocked.includes(b.id) ? '✅' : '🔒'}</div>`).join(''); }
+    function exportData() { let data = { appData, settings, dailyChallenge, unlockedBadges: localStorage.getItem('unlockedBadges') }; let blob = new Blob([JSON.stringify(data)], { type: 'application/json' }); let a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'dls_tracker_backup.json'; a.click(); showToast("Eksport qilindi"); }
+    function importData(file) { let reader = new FileReader(); reader.onload = e => { let j = JSON.parse(e.target.result); if (j.appData) appData = j.appData; if (j.settings) settings = j.settings; if (j.dailyChallenge) localStorage.setItem('dailyChallenge', JSON.stringify(j.dailyChallenge)); if (j.unlockedBadges) localStorage.setItem('unlockedBadges', j.unlockedBadges); recalcTotals(); saveToLocal(); updateAllUI(); showToast("Import muvaffaqiyatli!"); }; reader.readAsText(file); }
+    function updateTotalDays() { let newDays = parseInt(document.getElementById('totalDaysRange').value); if (newDays >= 1 && newDays <= 1000) { appData.totalDays = newDays; saveToLocal(); updateAllUI(); showToast(`Reja ${newDays} kunga yangilandi`); } }
+    function saveToLocal() { localStorage.setItem('dlsUltraData', JSON.stringify(appData)); localStorage.setItem('dlsUltraSettings', JSON.stringify(settings)); }
+    function loadFromLocal() { let d = localStorage.getItem('dlsUltraData'); if (d) { let p = JSON.parse(d); appData = { ...appData, ...p }; recalcTotals(); } let s = localStorage.getItem('dlsUltraSettings'); if (s) settings = { ...settings, ...JSON.parse(s) }; document.getElementById('coinGoalSetting').value = settings.coinGoal; document.getElementById('diamondGoalSetting').value = settings.diamondGoal; document.getElementById('totalDaysRange').value = appData.totalDays || 40; document.getElementById('daysRangeValue').innerText = appData.totalDays || 40; }
+    function updateAllUI() { renderDaysGrid(); updateStats(); updateDailyInfo(); renderQuestion(); renderAchievements(); initDailyChallenge(); }
+    function initDarkMode() { let saved = localStorage.getItem('darkMode'); if (saved === 'enabled') { document.body.classList.add('dark'); document.getElementById('darkModeToggle').checked = true; } document.getElementById('darkModeToggle').addEventListener('change', e => { if (e.target.checked) { document.body.classList.add('dark'); localStorage.setItem('darkMode', 'enabled'); } else { document.body.classList.remove('dark'); localStorage.setItem('darkMode', 'disabled'); } }); }
+    function initNavigation() { document.querySelectorAll('.nav-btn').forEach(btn => { btn.addEventListener('click', () => { let id = btn.dataset.page; document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page')); document.getElementById(id).classList.add('active-page'); if (id === 'stats' && coinChart) coinChart.update(); }); }); }
+    function initChart() { let ctx = document.getElementById('coinChart').getContext('2d'); coinChart = new Chart(ctx, { type: 'line', data: { labels: [], datasets: [{ label: 'Coin', data: [], borderColor: '#f97316', backgroundColor: 'rgba(249,115,22,0.1)', tension: 0.3, fill: true, pointBackgroundColor: '#f97316', pointRadius: 4 }] }, options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { labels: { color: getComputedStyle(document.body).getPropertyValue('--text-primary') } } } } }); updateStats(); }
+
+    document.getElementById('addMatchBtn').addEventListener('click', () => { let coin = document.getElementById('matchCoin').value, diamond = document.getElementById('matchDiamond').value, minutes = document.getElementById('matchMinutes').value, goals = document.getElementById('matchGoals').value, assists = document.getElementById('matchAssists').value, boost = parseInt(document.getElementById('matchEvent').value), type = document.getElementById('matchType').value; if (!minutes || minutes <= 0) { alert("Vaqt kiriting"); return; } addMatch(coin, diamond, minutes, goals, assists, boost, type); document.getElementById('matchCoin').value = ''; document.getElementById('matchDiamond').value = ''; document.getElementById('matchMinutes').value = ''; document.getElementById('matchGoals').value = ''; document.getElementById('matchAssists').value = ''; });
+    document.getElementById('saveDayBtn').addEventListener('click', () => { if (saveCurrentDay()) { alert(`${getTodayIndex()}-kun saqlandi!`); document.getElementById('matchForm').style.display = 'none'; renderQuestion(); updateAllUI(); } });
+    document.getElementById('saveSettingsBtn')?.addEventListener('click', () => { settings.coinGoal = parseInt(document.getElementById('coinGoalSetting').value) || 50000; settings.diamondGoal = parseInt(document.getElementById('diamondGoalSetting').value) || 1000; saveToLocal(); updateAllUI(); alert("Sozlamalar saqlandi"); });
+    document.getElementById('updateDaysBtn').addEventListener('click', updateTotalDays);
+    document.getElementById('resetAllBtn').addEventListener('click', () => { if (confirm("Hamma ma'lumotlar o‘chadi?")) { appData = { days: {}, totalCoin: 0, totalDiamond: 0, totalMatches: 0, totalGoals: 0, totalAssists: 0, completedDays: 0, spentCoin: 0, spentDiamond: 0, matchTypes: { Friend: 0, Career: 0, Live: 0, Scenario: 0 }, totalDays: 40 }; saveToLocal(); updateAllUI(); showToast("Tozalandi"); } });
+    document.getElementById('applySpentBtn').addEventListener('click', applySpent);
+    document.getElementById('exportDataBtn').addEventListener('click', exportData);
+    document.getElementById('importDataBtn').addEventListener('click', () => document.getElementById('importFile').click());
+    document.getElementById('importFile').addEventListener('change', e => { if (e.target.files[0]) importData(e.target.files[0]); });
+    document.getElementById('totalDaysRange').addEventListener('input', (e) => { document.getElementById('daysRangeValue').innerText = e.target.value; });
+
+    loadFromLocal(); initDarkMode(); initNavigation(); initChart(); updateAllUI(); setInterval(updateTimer, 1000);
+    setTimeout(() => { let td = appData.days[getTodayIndex()]; if (!td || (!td.status)) { let play = confirm("🎮 Bugun o‘ynaysizmi?"); if (play === false) answerQuestion('no'); else if (!isWeekend(getTodayIndex()) && !isDayLocked(getTodayIndex())) answerQuestion('yes'); } }, 500);
+  </script>
+</body>
+
+</html>
